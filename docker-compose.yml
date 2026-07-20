@@ -1,0 +1,38 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: auth_postgres
+    restart: unless-stopped
+    
+    # --- RAM Limit for 8GB Systems ---
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    environment:
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_DB: auth_db
+
+    # --- HDD Optimizations ---
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=64MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "synchronous_commit=off"
+      - "-c"
+      - "fsync=off" # DEV ONLY: Keeps HDD fast
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
